@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科技新聞聚合器專案進度</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>科技新聞聚合器專案進度儀表板</h1>
+        <div class="legend-container">
+            <h3>進度示意</h3>
+            <div class="legend-item"><span class="legend-color-box completed"></span>已完成</div>
+            <div class="legend-item"><span class="legend-color-box in-progress"></span>進行中</div>
+            <div class="legend-item"><span class="legend-color-box not-started"></span>未開始</div>
+            <div class="legend-item"><span class="legend-color-box delayed"></span>延遲 (超時/應開始未開始)</div>
+        </div>
+    </header>
+
+    <main>
+        <section class="progress-section">
+            <h2>專案總體進度</h2>
+            <div class="total-progress-bar-container">
+                <div class="total-progress-bar" style="width: 0%;"></div>
+            </div>
+            <p class="progress-percentage">0% 已完成</p>
+        </section>
+
+        <section class="gantt-chart-section">
+            <h2>主要功能開發進度甘特圖</h2>
+            <div class="gantt-chart-wrapper"> 
+                <div class="gantt-timeline" id="main-gantt-timeline"></div> 
+                <div class="gantt-chart-container" id="main-gantt-chart-content"> 
+                </div>
+            </div>
+        </section>
+
+        <section class="optimization-section">
+            <h2>未來優化項目規劃</h2>
+            <div class="gantt-chart-wrapper"> 
+                <div class="gantt-timeline" id="optimization-gantt-timeline"></div> 
+                <div class="optimization-gantt-chart-container" id="optimization-gantt-chart-content"> 
+                </div>
+            </div>
+            <h3>優化項目列表</h3>
+            <div class="optimization-tasks-list">
+            </div>
+            <div class="add-task-form">
+                <h4>新增優化項目</h4>
+                <input type="text" id="new-optimization-task-name" placeholder="任務名稱" required>
+                <input type="number" id="new-optimization-task-duration" placeholder="天數" value="1" min="1" required>
+                <input type="date" id="new-optimization-task-startdate" required>
+                <button id="add-optimization-task-btn">新增優化任務</button>
+            </div>
+        </section>
+        
+        <section class="core-features-section">
+            <h2>核心功能開發列表</h2>
+            <div class="core-features-tasks-list">
+            </div>
+
+            <div class="add-task-form">
+                <h4>新增核心項目</h4>
+                <input type="text" id="new-core-task-name" placeholder="任務名稱" required>
+                <input type="number" id="new-core-task-duration" placeholder="天數" value="1" min="1" required>
+                <input type="date" id="new-core-task-startdate" required>
+                <button id="add-core-task-btn">新增核心任務</button>
+            </div>
+        </section>
+        
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

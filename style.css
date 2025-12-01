@@ -1,0 +1,812 @@
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 25px;
+    background-color: #f4f6f8; /* 極淺的灰藍色背景 */
+    color: #3f4a56;
+    line-height: 1.6;
+}
+
+header {
+    background-color: #ffffff;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e0e6ec;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+}
+
+h1 {
+    color: #2c3e50;
+    margin: 0;
+    font-size: 2.2em;
+}
+
+section {
+    background-color: #ffffff;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+}
+
+h2 {
+    color: #34495e;
+    border-bottom: 1px solid #e0e6ec;
+    padding-bottom: 15px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+h3 {
+    color: #5a6a7e;
+    border-bottom: 1px solid #eff3f6;
+    padding-bottom: 10px;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+/* --- 進度條樣式 --- */
+.total-progress-bar-container {
+    width: 100%;
+    background-color: #eef2f5;
+    border-radius: 8px;
+    height: 30px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.total-progress-bar {
+    height: 100%;
+    background-color: #9ebad9; /* 與已完成顏色一致 */
+    width: 0%; 
+    border-radius: 8px;
+    text-align: center;
+    line-height: 30px;
+    color: white;
+    font-weight: bold;
+    transition: width 0.5s ease-in-out;
+    font-size: 1.1em;
+}
+
+.progress-percentage {
+    text-align: right;
+    font-weight: bold;
+    color: #7a9bb8;
+    font-size: 1.1em;
+    margin-top: -10px;
+}
+
+/* --- 甘特圖狀態顏色 (統一管理) --- */
+/* 帶灰色的柔和色調 */
+.completed { background-color: #9ebad9; }   /* 莫蘭迪藍 (灰藍) */
+.in-progress { background-color: #e6d6ad; } /* 莫蘭迪米 (灰黃/沙色) */
+.not-started { background-color: #d0d6dc; } /* 淺灰 */
+.delayed { background-color: #d99e9e; }     /* 莫蘭迪紅 (灰紅) */
+
+/* 文字顏色對應 */
+.status-completed { text-decoration: line-through; color: #7a9bb8; }
+.status-in-progress { color: #bca05d; font-weight: 500;}
+.status-not-started { color: #9daeb9; }
+.status-delayed { color: #c27ba0; font-weight: bold; }
+
+/* --- 甘特圖結構樣式 --- */
+
+/* 甘特圖外層容器 */
+.gantt-chart-wrapper {
+    border: 1px solid #e0e6ec;
+    border-radius: 8px;
+    background-color: #fcfdfe;
+    margin-bottom: 20px;
+    padding-bottom: 0; /* 移除底部內邊距，避免雙重滾動條 */
+    overflow: hidden; /* 外層隱藏，由內部控制滾動 */
+}
+
+/* 1. 時間軸 (Header) */
+.gantt-timeline {
+    display: flex; /* 改為 Row，讓標題在左，日期在右 */
+    flex-direction: row; 
+    border-bottom: 1px solid #eee;
+    background-color: #f9f9f9;
+}
+
+/* 左上角標題格 (任務名稱) */
+.timeline-header-label {
+    width: 200px; /* 固定寬度，必須與 .gantt-label 一致 */
+    flex-shrink: 0;
+    height: 70px; /* 與日期總高度一致 */
+    display: flex;
+    align-items: center;
+    justify-content: center; /* 文字置中 */
+    font-weight: bold;
+    color: #5a6a7e;
+    border-right: 1px solid #eee;
+    background-color: #f4f6f8;
+    z-index: 3;
+    position: sticky;
+    left: 0;
+}
+
+/* 右側日期容器 */
+.timeline-days-container {
+    display: flex;
+    flex-direction: column; /* 月份在上，日期在下 */
+    flex-grow: 1; /* 佔滿剩餘空間 */
+    overflow-x: auto; /* 允許橫向滾動 */
+    overflow-y: hidden;
+    position: relative;
+    /* 隱藏滾動條樣式 */
+    scrollbar-width: none; 
+}
+.timeline-days-container::-webkit-scrollbar {
+    display: none;
+}
+
+.timeline-month-row {
+    height: 30px;
+    position: relative;
+    white-space: nowrap;
+    background-color: #eef2f5;
+}
+
+.timeline-month-segment {
+    position: absolute;
+    height: 100%; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9em;
+    color: #6c7a89;
+    border-right: 1px solid #dce4ec;
+    box-sizing: border-box; 
+}
+
+.timeline-day-numbers-row {
+    display: flex;
+    height: 40px;
+    border-top: 1px solid #dce4ec;
+}
+
+.timeline-day {
+    min-width: 30px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #eee;
+    font-size: 0.8em;
+    color: #7f8c8d;
+    box-sizing: border-box;
+    background-color: #fff;
+}
+
+/* 2. 內容區域 (Body) */
+.gantt-chart-container, .optimization-gantt-chart-container {
+    background-color: #fff;
+    overflow-x: auto; /* 內容區域橫向滾動 */
+    overflow-y: hidden;
+    position: relative;
+    /* 隱藏滾動條，我們透過 JS 同步滾動 */
+    scrollbar-width: none;
+}
+.gantt-chart-container::-webkit-scrollbar, 
+.optimization-gantt-chart-container::-webkit-scrollbar {
+    display: none;
+}
+
+.gantt-row {
+    display: flex;
+    height: 40px; /* 稍微增加高度，更舒適 */
+    border-bottom: 1px solid #f0f0f0;
+    align-items: center;
+}
+
+.gantt-label {
+    width: 200px; /* 必須與 .timeline-header-label 一致 */
+    flex-shrink: 0;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    background-color: #f9f9f9;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    border-right: 1px solid #eee;
+    height: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.95em;
+    color: #34495e;
+}
+
+.gantt-bar-container {
+    position: relative;
+    flex-grow: 1;
+    height: 100%;
+}
+
+.gantt-bar {
+    position: absolute; 
+    height: 24px; /* 稍微加厚 */
+    border-radius: 4px;
+    opacity: 1; /* 不透明，顏色更實 */
+    top: calc(50% - 12px);
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* 輕微陰影 */
+    transition: width 0.3s, left 0.3s;
+}
+
+/* --- 任務列表與表單樣式 --- */
+.task-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 1em;
+}
+
+.task-item input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.2);
+    accent-color: #9ebad9;
+    cursor: pointer;
+}
+
+.task-item label {
+    flex-grow: 1;
+    cursor: pointer;
+    margin-right: 15px;
+}
+
+.task-controls {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: 8px;
+}
+
+.task-controls input {
+    padding: 4px 8px;
+    border: 1px solid #dce4ec;
+    border-radius: 4px;
+    color: #555;
+}
+
+.task-end-date {
+    font-size: 0.9em;
+    color: #95a5a6;
+    margin-left: 15px;
+    min-width: 100px;
+    text-align: right;
+}
+
+/* --- 圖示與 Legend --- */
+.legend-container {
+    background-color: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    border: 1px solid #eee;
+}
+
+.legend-container h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 1em;
+    color: #5a6a7e;
+    border-bottom: none;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+    color: #5a6a7e;
+}
+
+.legend-color-box {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* --- 新增任務表單 --- */
+.add-task-form {
+    background-color: #f8fbfd;
+    border: 1px dashed #dbe2e8;
+    border-radius: 8px;
+    padding: 15px 20px;
+    margin-top: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.add-task-form h4 {
+    margin: 0;
+    flex-basis: 100%;
+    margin-bottom: 10px;
+    color: #5a6a7e;
+}
+
+.add-task-form input {
+    padding: 8px 12px;
+    border: 1px solid #dbe2e8;
+    border-radius: 5px;
+}
+
+.add-task-form input[type="text"] { flex-grow: 2; }
+
+.add-task-form button {
+    background-color: #9ebad9;
+    color: white;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-task-form button:hover {
+    background-color: #8daacb;
+}
+
+.task-current-status {
+    font-size: 0.85em;
+    margin-left: 5px;
+    opacity: 0.8;
+}
+
+/* 響應式調整 */
+@media (max-width: 768px) {
+    .gantt-row, .task-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .task-controls {
+        margin-left: 0;
+        margin-top: 5px;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .gantt-label {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #eee;
+        position: relative; 
+    }
+    /* 在手機版隱藏左側標題格，直接顯示日期滾動，比較好操作 */
+    .timeline-header-label {
+        display: none;
+    }
+}body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 25px;
+    background-color: #f4f6f8;
+    color: #3f4a56;
+    line-height: 1.6;
+}
+
+header {
+    background-color: #ffffff;
+    padding: 20px 30px;
+    border-bottom: 1px solid #e0e6ec;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+}
+
+h1 {
+    color: #2c3e50;
+    margin: 0;
+    font-size: 2.2em;
+}
+
+section {
+    background-color: #ffffff;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+}
+
+h2 {
+    color: #34495e;
+    border-bottom: 1px solid #e0e6ec;
+    padding-bottom: 15px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+h3 {
+    color: #5a6a7e;
+    border-bottom: 1px solid #eff3f6;
+    padding-bottom: 10px;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+/* --- 進度條樣式 --- */
+.total-progress-bar-container {
+    width: 100%;
+    background-color: #eef2f5;
+    border-radius: 8px;
+    height: 30px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.total-progress-bar {
+    height: 100%;
+    background-color: #9ebad9;
+    width: 0%; 
+    border-radius: 8px;
+    text-align: center;
+    line-height: 30px;
+    color: white;
+    font-weight: bold;
+    transition: width 0.5s ease-in-out;
+    font-size: 1.1em;
+}
+
+.progress-percentage {
+    text-align: right;
+    font-weight: bold;
+    color: #7a9bb8;
+    font-size: 1.1em;
+    margin-top: -10px;
+}
+
+/* --- 甘特圖狀態顏色 --- */
+.completed { background-color: #9ebad9; }   /* 莫蘭迪藍 */
+.in-progress { background-color: #e6d6ad; } /* 莫蘭迪米 */
+.not-started { background-color: #d0d6dc; } /* 淺灰 */
+.delayed { background-color: #d99e9e; }     /* 莫蘭迪紅 */
+
+.status-completed { text-decoration: line-through; color: #7a9bb8; }
+.status-in-progress { color: #bca05d; font-weight: 500;}
+.status-not-started { color: #9daeb9; }
+.status-delayed { color: #c27ba0; font-weight: bold; }
+
+/* --- 甘特圖結構樣式 --- */
+
+.gantt-chart-wrapper {
+    border: 1px solid #e0e6ec;
+    border-radius: 8px;
+    background-color: #fcfdfe;
+    margin-bottom: 20px;
+    /* 這裡不需要 overflow:hidden，否則會切掉我們的滾動條 */
+    display: flex;
+    flex-direction: column;
+}
+
+/* 1. 時間軸 (Header) */
+.gantt-timeline {
+    display: flex; 
+    flex-direction: row; 
+    border-bottom: 1px solid #eee;
+    background-color: #f9f9f9;
+    /* 這裡不需要滾動條，因為我們會把滾動條加在下方的 Content */
+}
+
+.timeline-header-label {
+    width: 200px;
+    flex-shrink: 0;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #5a6a7e;
+    border-right: 1px solid #eee;
+    background-color: #f4f6f8;
+    z-index: 3;
+    position: sticky;
+    left: 0;
+}
+
+/* 右側日期容器 - 隱藏滾動條，但保留滾動功能 (由 JS 同步) */
+.timeline-days-container {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow-x: auto; 
+    overflow-y: hidden;
+    position: relative;
+    scrollbar-width: none; /* Firefox 隱藏 */
+}
+.timeline-days-container::-webkit-scrollbar {
+    display: none; /* Chrome/Safari 隱藏 */
+}
+
+.timeline-month-row {
+    height: 30px;
+    position: relative;
+    white-space: nowrap;
+    background-color: #eef2f5;
+}
+
+.timeline-month-segment {
+    position: absolute;
+    height: 100%; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9em;
+    color: #6c7a89;
+    border-right: 1px solid #dce4ec;
+    box-sizing: border-box; 
+}
+
+.timeline-day-numbers-row {
+    display: flex;
+    height: 40px;
+    border-top: 1px solid #dce4ec;
+}
+
+.timeline-day {
+    min-width: 30px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #eee;
+    font-size: 0.8em;
+    color: #7f8c8d;
+    box-sizing: border-box;
+    background-color: #fff;
+}
+
+/* 2. 內容區域 (Body) - 這裡開啟美化的滾動條 */
+.gantt-chart-container, .optimization-gantt-chart-container {
+    background-color: #fff;
+    overflow-x: auto; /* 必須開啟 auto 才能滾動 */
+    overflow-y: hidden;
+    position: relative;
+    scrollbar-width: thin; /* Firefox: 細滾動條 */
+    scrollbar-color: #ced4da #f1f3f5; /* Firefox: 滾動條顏色 (Thumb Track) */
+    padding-bottom: 5px; /* 增加一點底部空間給滾動條 */
+}
+
+/* Webkit (Chrome, Edge, Safari) 滾動條美化 */
+.gantt-chart-container::-webkit-scrollbar, 
+.optimization-gantt-chart-container::-webkit-scrollbar {
+    height: 10px; /* 橫向滾動條的高度 */
+    display: block; /* 確保顯示 */
+}
+
+.gantt-chart-container::-webkit-scrollbar-track, 
+.optimization-gantt-chart-container::-webkit-scrollbar-track {
+    background: #f1f3f5; /* 軌道顏色 (淺灰) */
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.gantt-chart-container::-webkit-scrollbar-thumb, 
+.optimization-gantt-chart-container::-webkit-scrollbar-thumb {
+    background-color: #ced4da; /* 滾動塊顏色 (深一點的灰) */
+    border-radius: 6px; /* 圓角 */
+    border: 2px solid #f1f3f5; /* 增加邊框讓滾動塊看起來變細 */
+}
+
+.gantt-chart-container::-webkit-scrollbar-thumb:hover, 
+.optimization-gantt-chart-container::-webkit-scrollbar-thumb:hover {
+    background-color: #aeb9c0; /* Hover 時變深 */
+}
+
+.gantt-row {
+    display: flex;
+    height: 40px;
+    border-bottom: 1px solid #f0f0f0;
+    align-items: center;
+    /* 這裡不要設定 width: 100%，讓內容撐開 */
+    min-width: fit-content; 
+}
+
+.gantt-label {
+    width: 200px;
+    flex-shrink: 0;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    background-color: #f9f9f9;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    border-right: 1px solid #eee;
+    height: 100%;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.95em;
+    color: #34495e;
+    /* 陰影讓 sticky 效果更明顯 */
+    box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+}
+
+.gantt-bar-container {
+    position: relative;
+    flex-grow: 1;
+    height: 100%;
+}
+
+.gantt-bar {
+    position: absolute; 
+    height: 24px;
+    border-radius: 4px;
+    opacity: 1;
+    top: calc(50% - 12px);
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: width 0.3s, left 0.3s;
+}
+
+/* --- 任務列表與表單 --- */
+.task-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 1em;
+}
+
+.task-item input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.2);
+    accent-color: #9ebad9;
+    cursor: pointer;
+}
+
+.task-item label {
+    flex-grow: 1;
+    cursor: pointer;
+    margin-right: 15px;
+}
+
+.task-controls {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: 8px;
+}
+
+.task-controls input {
+    padding: 4px 8px;
+    border: 1px solid #dce4ec;
+    border-radius: 4px;
+    color: #555;
+}
+
+.task-end-date {
+    font-size: 0.9em;
+    color: #95a5a6;
+    margin-left: 15px;
+    min-width: 100px;
+    text-align: right;
+}
+
+/* --- 圖示與 Legend --- */
+.legend-container {
+    background-color: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    border: 1px solid #eee;
+}
+
+.legend-container h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 1em;
+    color: #5a6a7e;
+    border-bottom: none;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+    color: #5a6a7e;
+}
+
+.legend-color-box {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* --- 新增任務表單 --- */
+.add-task-form {
+    background-color: #f8fbfd;
+    border: 1px dashed #dbe2e8;
+    border-radius: 8px;
+    padding: 15px 20px;
+    margin-top: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.add-task-form h4 {
+    margin: 0;
+    flex-basis: 100%;
+    margin-bottom: 10px;
+    color: #5a6a7e;
+}
+
+.add-task-form input {
+    padding: 8px 12px;
+    border: 1px solid #dbe2e8;
+    border-radius: 5px;
+}
+
+.add-task-form input[type="text"] { flex-grow: 2; }
+
+.add-task-form button {
+    background-color: #9ebad9;
+    color: white;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-task-form button:hover {
+    background-color: #8daacb;
+}
+
+.task-current-status {
+    font-size: 0.85em;
+    margin-left: 5px;
+    opacity: 0.8;
+}
+
+/* 響應式調整 */
+@media (max-width: 768px) {
+    .gantt-row, .task-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .task-controls {
+        margin-left: 0;
+        margin-top: 5px;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .gantt-label {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #eee;
+        position: relative; 
+    }
+    .timeline-header-label {
+        display: none;
+    }
+}
